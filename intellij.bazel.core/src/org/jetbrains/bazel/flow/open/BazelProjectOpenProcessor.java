@@ -93,6 +93,11 @@ public class BazelProjectOpenProcessor implements ModuleImportProvider<ModuleImp
     }
 
     @Override
+    public String getId() {
+        return "bazel";
+    }
+
+    @Override
     public LocalizeValue getName() {
         return LocalizeValue.of(BazelPluginConstants.BAZEL_DISPLAY_NAME);
     }
