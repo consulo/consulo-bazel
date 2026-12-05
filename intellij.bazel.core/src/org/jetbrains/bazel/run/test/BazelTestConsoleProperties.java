@@ -10,7 +10,7 @@ import consulo.execution.executor.Executor;
 import consulo.execution.test.action.AbstractRerunFailedTestsAction;
 import consulo.execution.test.sm.runner.SMTRunnerConsoleProperties;
 import consulo.execution.test.sm.runner.SMTestLocator;
-import consulo.execution.test.sm.ui.SMTRunnerConsoleView;
+import consulo.execution.test.sm.ui.BaseSMTRunnerConsoleView;
 import consulo.execution.ui.console.ConsoleView;
 import consulo.language.psi.scope.GlobalSearchScope;
 import consulo.project.DumbService;
@@ -44,7 +44,7 @@ public class BazelTestConsoleProperties extends SMTRunnerConsoleProperties {
         if (testRerunExtension == null) {
             return null;
         }
-        return new BazelRerunFailedTestsAction((SMTRunnerConsoleView) consoleView, testRerunExtension);
+        return new BazelRerunFailedTestsAction((BaseSMTRunnerConsoleView) consoleView, testRerunExtension);
     }
 
     // consulo: upstream declares a public top-level interface in the same file

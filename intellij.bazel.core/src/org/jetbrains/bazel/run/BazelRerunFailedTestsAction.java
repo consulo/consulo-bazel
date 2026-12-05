@@ -5,7 +5,7 @@ import consulo.execution.executor.Executor;
 import consulo.execution.runner.ExecutionEnvironment;
 import consulo.execution.test.AbstractTestProxy;
 import consulo.execution.test.action.AbstractRerunFailedTestsAction;
-import consulo.execution.test.sm.ui.SMTRunnerConsoleView;
+import consulo.execution.test.sm.ui.BaseSMTRunnerConsoleView;
 import consulo.module.Module;
 import consulo.process.ExecutionException;
 import org.jetbrains.bazel.run.config.BazelRunConfiguration;
@@ -16,7 +16,7 @@ import java.util.List;
 public class BazelRerunFailedTestsAction extends AbstractRerunFailedTestsAction {
     private final BazelTestRerunExtension myTestRerunExtension;
 
-    public BazelRerunFailedTestsAction(SMTRunnerConsoleView consoleView, BazelTestRerunExtension testRerunExtension) {
+    public BazelRerunFailedTestsAction(BaseSMTRunnerConsoleView consoleView, BazelTestRerunExtension testRerunExtension) {
         super(consoleView.getConsole());
         myTestRerunExtension = testRerunExtension;
         init(consoleView.getProperties());

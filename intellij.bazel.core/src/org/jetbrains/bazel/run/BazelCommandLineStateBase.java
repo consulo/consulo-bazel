@@ -8,7 +8,7 @@ import consulo.execution.runner.ExecutionEnvironment;
 import consulo.execution.test.action.AbstractRerunFailedTestsAction;
 import consulo.execution.test.sm.SMTestRunnerConnectionUtil;
 import consulo.execution.test.sm.runner.SMTRunnerConsoleProperties;
-import consulo.execution.test.sm.ui.SMTRunnerConsoleView;
+import consulo.execution.test.sm.ui.BaseSMTRunnerConsoleView;
 import consulo.execution.ui.RunContentManager;
 import consulo.project.Project;
 import consulo.util.lang.ref.SimpleReference;
@@ -111,10 +111,9 @@ public abstract class BazelCommandLineStateBase extends CommandLineState {
         properties.setIdBasedTestTree(isIdBasedTestTree());
         BazelProcessHandler handler = doStartProcess(true);
 
-        // consulo: SMTestRunnerConnectionUtil.createConsole(properties) takes the framework name explicitly and always creates
-        // an SMTRunnerConsoleView
-        SMTRunnerConsoleView console =
-            (SMTRunnerConsoleView) SMTestRunnerConnectionUtil.createConsole(
+        // consulo: SMTestRunnerConnectionUtil.createConsole(properties) takes the framework name explicitly
+        BaseSMTRunnerConsoleView console =
+            SMTestRunnerConnectionUtil.createConsole(
                 properties.getTestFrameworkName(),
                 properties
             );
