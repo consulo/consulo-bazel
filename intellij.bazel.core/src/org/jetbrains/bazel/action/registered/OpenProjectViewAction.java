@@ -1,5 +1,6 @@
 package org.jetbrains.bazel.action.registered;
 
+import consulo.navigation.NavigationRunner;
 import consulo.annotation.component.ActionImpl;
 import consulo.application.dumb.DumbAware;
 import consulo.bazel.core.localize.BazelPluginLocalize;
@@ -36,7 +37,7 @@ public class OpenProjectViewAction extends SuspendableAction implements DumbAwar
             ProjectView.getInstance(project).refresh();
             PsiFile psiFile = PsiManager.getInstance(project).findFile(configFile);
             if (psiFile != null) {
-                psiFile.navigate(true);
+                NavigationRunner.navigate(project, psiFile, true);
             }
         });
     }

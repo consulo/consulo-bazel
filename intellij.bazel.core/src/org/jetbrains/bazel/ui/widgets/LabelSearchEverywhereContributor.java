@@ -1,5 +1,10 @@
 package org.jetbrains.bazel.ui.widgets;
 
+import consulo.util.concurrent.coroutine.Coroutine;
+import consulo.navigation.NavigationResult;
+import consulo.navigation.NavigationRequest;
+import consulo.navigation.NavigateOptions;
+import consulo.navigation.Navigatable;
 import consulo.application.ReadAction;
 import consulo.application.progress.ProgressIndicator;
 import consulo.application.progress.ProgressManager;
@@ -127,7 +132,7 @@ public class LabelSearchEverywhereContributor implements
             CompletableFuture.runAsync(
                 () -> {
                     // consulo: EditorHelper.openInEditor has no focusEditor parameter
-                    EditorHelper.openInEditor(selected.getElement(), true);
+                    EditorHelper.openInEditorAsync(selected.getElement(), true);
                 },
                 myProject.getUIAccess()
             )
@@ -178,9 +183,14 @@ public class LabelSearchEverywhereContributor implements
             return null;
         }
 
-        // consulo: abstract in Consulo, IntelliJ's Navigatable.navigate() default does nothing
         @Override
-        public void navigate(boolean requestFocus) {
+        public Coroutine<NavigationRequest, NavigationResult> navigateAsync() {
+            return Navigatable.noNavigation();
+        }
+
+        @Override
+        public NavigateOptions calcNavigateOptions() {
+            return NavigateOptions.NONE;
         }
     }
 

@@ -106,7 +106,7 @@ public abstract class BazelJumpToBuildFileAction extends SuspendableAction {
             .then(UIAction.<@Nullable PsiElement, @Nullable Void>apply(definition -> {
                 if (definition != null) {
                     // consulo: EditorHelper.openInEditor has no focusEditor parameter
-                    EditorHelper.openInEditor(definition, true);
+                    EditorHelper.openInEditorAsync(definition, true);
                 }
                 return null;
             }))

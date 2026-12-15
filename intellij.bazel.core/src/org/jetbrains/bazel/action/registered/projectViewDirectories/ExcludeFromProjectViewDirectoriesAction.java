@@ -1,5 +1,6 @@
 package org.jetbrains.bazel.action.registered.projectViewDirectories;
 
+import consulo.navigation.NavigationRunner;
 import consulo.annotation.component.ActionImpl;
 import consulo.bazel.core.localize.BazelPluginLocalize;
 import consulo.language.editor.WriteCommandAction;
@@ -67,7 +68,7 @@ public class ExcludeFromProjectViewDirectoriesAction extends AnAction implements
         if (!isExplicitlyIncluded && !isIncluded) {
             return;
         }
-        projectViewPsi.navigate(/* requestFocus = */ true);
+        NavigationRunner.navigate(projectViewPsi.getProject(), projectViewPsi, true);
         if (ProjectViewPsiFileDirectories.directoriesContainsExclude(projectViewPsi, directory)) {
             return;
         }

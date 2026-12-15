@@ -1,5 +1,6 @@
 package org.jetbrains.bazel.clion.run.debug;
 
+import consulo.navigation.NavigationRunner;
 import consulo.application.ReadAction;
 import consulo.bazel.cpp.localize.BazelCLionCoreLocalize;
 import consulo.language.psi.PsiFile;
@@ -45,9 +46,9 @@ public final class projectView {
         int offset = endOffset == null ? 0 : endOffset;
 
         // consulo: upstream withContext(Dispatchers.EDT) { }
-        return project.getUIAccess().giveAsync(() ->
-            OpenFileDescriptorFactory.getInstance(project).newBuilder(file).offset(offset).build().navigate(true)
-        );
+        return project.getUIAccess().giveAsync(() -> {
+            NavigationRunner.navigate(project, OpenFileDescriptorFactory.getInstance(project).newBuilder(file).offset(offset).build(), true);
+        });
     }
 
     /**

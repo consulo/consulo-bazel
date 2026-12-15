@@ -16,6 +16,10 @@
 // Copyright 2000-2026 JetBrains s.r.o. and contributors. Use of this source code is governed by the Apache 2.0 license.
 package org.jetbrains.bazel.golang.resolve;
 
+import consulo.util.concurrent.coroutine.Coroutine;
+import consulo.navigation.NavigationResult;
+import consulo.navigation.NavigationRequest;
+import consulo.navigation.NavigateOptions;
 import com.goide.psi.GoFile;
 import com.goide.psi.impl.GoPackage;
 import consulo.annotation.access.RequiredReadAction;
@@ -301,18 +305,14 @@ public class BazelGoPackage extends GoPackage {
     }
 
     @Override
-    @RequiredReadAction
-    public void navigate(boolean requestFocus) {
-        PsiElement navigable = getNavigableElement();
-        if (navigable instanceof Navigatable navigatable && navigatable.canNavigate()) {
-            navigatable.navigate(requestFocus);
-        }
+    public Coroutine<NavigationRequest, NavigationResult> navigateAsync() {
+        return Navigatable.navigationTo(request -> getNavigableElement() instanceof Navigatable navigatable ? navigatable : null);
     }
 
     @Override
     @RequiredReadAction
-    public boolean canNavigate() {
-        return getNavigableElement() instanceof Navigatable;
+    public NavigateOptions calcNavigateOptions() {
+        return NavigateOptions.of(getNavigableElement() instanceof Navigatable, super.calcNavigateOptions().canNavigateToSource());
     }
 
     @Override

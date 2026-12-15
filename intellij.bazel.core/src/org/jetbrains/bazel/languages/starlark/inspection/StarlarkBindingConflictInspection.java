@@ -355,13 +355,14 @@ public class StarlarkBindingConflictInspection extends LocalInspectionTool {
                 return;
             }
             TextRange range = target.getTextRange();
-            Editor editor = FileEditorManager.getInstance(project).openTextEditor(
+            FileEditorManager.getInstance(project).openTextEditorAsync(
                 OpenFileDescriptorFactory.getInstance(project).newBuilder(virtualFile).offset(range.getStartOffset()).build(),
                 true
-            );
-            if (editor != null) {
-                editor.getSelectionModel().setSelection(range.getStartOffset(), range.getEndOffset());
-            }
+            ).whenCompleteAsync((editor, error) -> {
+                if (editor != null && !editor.isDisposed() && range.getEndOffset() <= editor.getDocument().getTextLength()) {
+                    editor.getSelectionModel().setSelection(range.getStartOffset(), range.getEndOffset());
+                }
+            }, project.getUIAccess());
         }
     }
 

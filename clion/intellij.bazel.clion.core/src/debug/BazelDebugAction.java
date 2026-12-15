@@ -121,7 +121,7 @@ public abstract class BazelDebugAction extends DumbAwareAction implements AnActi
         // consulo: withContext(Dispatchers.EDT) -> UIAccess.giveAsync
         return project.getUIAccess().giveAsync(() -> {
             ReadOnlyLightVirtualFile file = new ReadOnlyLightVirtualFile(name, PlainTextLanguage.INSTANCE, text);
-            FileEditorManager.getInstance(project).openFile(file, false);
+            FileEditorManager.getInstance(project).openFileAsync(file, false);
             return Boolean.TRUE;
         }).<@Nullable Void>thenApply(ignored -> null);
     }

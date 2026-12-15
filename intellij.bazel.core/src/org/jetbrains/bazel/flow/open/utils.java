@@ -214,9 +214,7 @@ public final class utils {
         // consulo: FileEditorOpenOptions(selectAsCurrent = false, requestFocus = false) is internal, the file is opened without focus.
         // The document is loaded here (background thread), so opening the editor on the UI thread does no file IO
         ReadAction.run(() -> FileDocumentManager.getInstance().getDocument(file));
-        return project.getUIAccess().giveAsync(() -> {
-            fileEditorManager.openFile(file, false);
-        });
+        return fileEditorManager.openFileAsync(file, false);
     }
 
     /**

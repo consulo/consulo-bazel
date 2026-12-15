@@ -123,9 +123,9 @@ public class NewBazelPackageAction extends DumbAwareAction implements AnActionWi
             WriteCommandAction.writeCommandAction(project).compute(
                 (ThrowableComputable<PsiFile, RuntimeException>) () -> parent.createFile(filename)
             );
-        ideView.selectElement(buildFile);
+        ideView.selectElement(buildFile, null);
         // consulo: upstream OpenFileAction.openFile(file, project) (ide-impl only) opens the file in an editor
-        FileEditorManager.getInstance(project).openFile(buildFile.getViewProvider().getVirtualFile(), true);
+        FileEditorManager.getInstance(project).openFileAsync(buildFile.getViewProvider().getVirtualFile(), true);
     }
 
     // consulo: AnActionWithSyncUpdate always updates in background (upstream ActionUpdateThread.BGT)
