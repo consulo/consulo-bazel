@@ -1,6 +1,5 @@
 package org.jetbrains.bazel.action.registered;
 
-import consulo.application.util.function.ThrowableComputable;
 import consulo.bazel.core.localize.BazelPluginLocalize;
 import consulo.fileEditor.FileEditorManager;
 import consulo.ide.util.DirectoryChooserUtil;
@@ -119,10 +118,7 @@ public class NewBazelPackageAction extends DumbAwareAction implements AnActionWi
         IdeView ideView
     ) {
         String filename = Constants.defaultBuildFileName();
-        PsiFile buildFile =
-            WriteCommandAction.writeCommandAction(project).compute(
-                (ThrowableComputable<PsiFile, RuntimeException>) () -> parent.createFile(filename)
-            );
+        PsiFile buildFile = WriteCommandAction.writeCommandAction(project).compute(() -> parent.createFile(filename));
         ideView.selectElement(buildFile, null);
         // consulo: upstream OpenFileAction.openFile(file, project) (ide-impl only) opens the file in an editor
         FileEditorManager.getInstance(project).openFileAsync(buildFile.getViewProvider().getVirtualFile(), true);

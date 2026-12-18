@@ -1,6 +1,6 @@
 package org.jetbrains.bazel.languages.starlark.references;
 
-import consulo.application.util.function.Processor;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiReference;
 import org.jetbrains.bazel.languages.starlark.psi.StarlarkElement;
@@ -11,8 +11,9 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.function.Predicate;
 
-public class StarlarkResolveProcessor implements Processor<StarlarkElement> {
+public class StarlarkResolveProcessor implements Predicate<StarlarkElement> {
     private final List<StarlarkElement> myResult;
     private final StarlarkElement myReferenceElement;
     private final @Nullable String myNameToResolve;
@@ -32,7 +33,7 @@ public class StarlarkResolveProcessor implements Processor<StarlarkElement> {
     }
 
     @Override
-    public boolean process(StarlarkElement currentElement) {
+    public boolean test(StarlarkElement currentElement) {
         if (currentElement.equals(myReferenceElement)) {
             return true;
         }
@@ -56,13 +57,11 @@ public class StarlarkResolveProcessor implements Processor<StarlarkElement> {
             && Objects.equals(myNameToResolve, loadValue.getLoadValueExpressionContent());
     }
 
+    @RequiredReadAction
     private boolean addLoadTarget(StarlarkStringLoadValue element) {
         StarlarkStringLiteralExpression loadValueExpression = element.getLoadValueExpression();
         PsiReference reference = loadValueExpression == null ? null : loadValueExpression.getReference();
         PsiElement resolved = reference == null ? null : reference.resolve();
-        if (!(resolved instanceof StarlarkNamedElement namedElement)) {
-            return true;
-        }
-        return !myResult.add(namedElement);
+        return !(resolved instanceof StarlarkNamedElement namedElement) || !myResult.add(namedElement);
     }
 }

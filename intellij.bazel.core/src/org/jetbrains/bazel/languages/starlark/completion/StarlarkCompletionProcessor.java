@@ -1,6 +1,5 @@
 package org.jetbrains.bazel.languages.starlark.completion;
 
-import consulo.application.util.function.Processor;
 import org.jetbrains.bazel.languages.starlark.completion.lookups.StarlarkLoadLookupElement;
 import org.jetbrains.bazel.languages.starlark.completion.lookups.StarlarkLookupElement;
 import org.jetbrains.bazel.languages.starlark.completion.lookups.StarlarkNamedLookupElement;
@@ -10,8 +9,9 @@ import org.jetbrains.bazel.languages.starlark.psi.statements.StarlarkStringLoadV
 import org.jetbrains.bazel.languages.starlark.utils.StarlarkQuote;
 
 import java.util.Map;
+import java.util.function.Predicate;
 
-public class StarlarkCompletionProcessor implements Processor<StarlarkElement> {
+public class StarlarkCompletionProcessor implements Predicate<StarlarkElement> {
     private final Map<String, StarlarkLookupElement> myResults;
     private final StarlarkElement myInputElement;
     private final StarlarkQuote myInputWrapping;
@@ -27,10 +27,7 @@ public class StarlarkCompletionProcessor implements Processor<StarlarkElement> {
     }
 
     // consulo: overload for the upstream default argument (inputWrapping = StarlarkQuote.UNQUOTED)
-    public StarlarkCompletionProcessor(
-        Map<String, StarlarkLookupElement> results,
-        StarlarkElement inputElement
-    ) {
+    public StarlarkCompletionProcessor(Map<String, StarlarkLookupElement> results, StarlarkElement inputElement) {
         this(results, inputElement, StarlarkQuote.UNQUOTED);
     }
 
@@ -39,7 +36,7 @@ public class StarlarkCompletionProcessor implements Processor<StarlarkElement> {
     }
 
     @Override
-    public boolean process(StarlarkElement currentElement) {
+    public boolean test(StarlarkElement currentElement) {
         if (currentElement.equals(myInputElement)) {
             return true;
         }

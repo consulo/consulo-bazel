@@ -1,7 +1,6 @@
 package org.jetbrains.bazel.languages.starlark.index;
 
 import consulo.annotation.access.RequiredReadAction;
-import consulo.application.util.function.Processor;
 import consulo.index.io.ID;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.scope.GlobalSearchScope;
@@ -15,6 +14,7 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.Collection;
 import java.util.Objects;
+import java.util.function.Predicate;
 
 public final class StarlarkLoadsIndex {
     private StarlarkLoadsIndex() {
@@ -26,11 +26,7 @@ public final class StarlarkLoadsIndex {
      * Process files that load {@code element} from given {@code scope}.
      */
     @RequiredReadAction
-    public static boolean processFiles(
-        StarlarkNamedElement element,
-        GlobalSearchScope scope,
-        Processor<VirtualFile> processor
-    ) {
+    public static boolean processFiles(StarlarkNamedElement element, GlobalSearchScope scope, Predicate<VirtualFile> processor) {
         String name = element.getName();
         if (name == null) {
             return false;
@@ -47,11 +43,9 @@ public final class StarlarkLoadsIndex {
                 NAME,
                 name,
                 null,
-                (file, labels) ->
-                    file.equals(containingFile)
-                        || labels.stream()
-                        .noneMatch(it -> Objects.equals(resolveFileTargetToVirtualFile(project, it, file), containingFile))
-                        || processor.process(file),
+                (file, labels) -> file.equals(containingFile)
+                    || labels.stream().noneMatch(it -> Objects.equals(resolveFileTargetToVirtualFile(project, it, file), containingFile))
+                    || processor.test(file),
                 scope
             );
     }
