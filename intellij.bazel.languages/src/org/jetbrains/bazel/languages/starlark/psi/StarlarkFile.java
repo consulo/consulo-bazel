@@ -1,14 +1,14 @@
 package org.jetbrains.bazel.languages.starlark.psi;
 
+import consulo.annotation.access.RequiredReadAction;
 import consulo.application.util.CachedValueProvider;
-import consulo.application.util.function.Processor;
 import consulo.language.file.FileViewProvider;
 import consulo.language.impl.psi.PsiFileBase;
 import consulo.language.psi.scope.GlobalSearchScope;
 import consulo.language.psi.util.LanguageCachedValueUtil;
 import consulo.virtualFileSystem.fileType.FileType;
-import org.jetbrains.bazel.languages.starlark.StarlarkLanguage.StarlarkFileType;
 import org.jetbrains.bazel.languages.starlark.StarlarkLanguage;
+import org.jetbrains.bazel.languages.starlark.StarlarkLanguage.StarlarkFileType;
 import org.jetbrains.bazel.languages.starlark.StarlarkSearchScope;
 import org.jetbrains.bazel.languages.starlark.bazel.BazelFileType;
 import org.jetbrains.bazel.languages.starlark.psi.expressions.StarlarkCallExpression;
@@ -16,11 +16,12 @@ import org.jetbrains.bazel.languages.starlark.psi.statements.StarlarkExpressionS
 import org.jetbrains.bazel.languages.starlark.psi.statements.StarlarkLoadStatement;
 import org.jspecify.annotations.Nullable;
 
-import java.util.Objects;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.function.Predicate;
 
 public class StarlarkFile extends PsiFileBase implements StarlarkElement {
     public StarlarkFile(FileViewProvider viewProvider) {
@@ -41,6 +42,7 @@ public class StarlarkFile extends PsiFileBase implements StarlarkElement {
         return this.getBazelFileType() == BazelFileType.BUILD;
     }
 
+    @RequiredReadAction
     public BazelFileType getBazelFileType() {
         return BazelFileType.ofFileName(getName());
     }
@@ -69,16 +71,18 @@ public class StarlarkFile extends PsiFileBase implements StarlarkElement {
         return rulesByName.get(targetName);
     }
 
-    public boolean searchInLoads(Processor<StarlarkElement> processor) {
+    @RequiredReadAction
+    public boolean searchInLoads(Predicate<StarlarkElement> processor) {
         return Arrays.stream(findChildrenByClass(StarlarkLoadStatement.class))
             .flatMap(it -> it.getLoadedSymbolsPsi().stream())
-            .allMatch(processor::process);
+            .allMatch(processor);
     }
 
-    public boolean searchInFunctionCalls(Processor<StarlarkElement> processor) {
+    @RequiredReadAction
+    public boolean searchInFunctionCalls(Predicate<StarlarkElement> processor) {
         return Arrays.stream(findChildrenByClass(StarlarkExpressionStatement.class))
             .map(StarlarkExpressionStatement::callExpressionOrNull)
             .filter(Objects::nonNull)
-            .allMatch(processor::process);
+            .allMatch(processor);
     }
 }

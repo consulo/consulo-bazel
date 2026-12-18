@@ -1,7 +1,6 @@
 package org.jetbrains.bazel.languages.bazelrc.completion;
 
 import consulo.annotation.access.RequiredReadAction;
-import consulo.application.util.function.Processor;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.PsiReference;
 import consulo.virtualFileSystem.VirtualFile;
@@ -15,8 +14,9 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Predicate;
 
-class BazelrcConfigDeclarationsProcessor implements Processor<BazelrcElement> {
+class BazelrcConfigDeclarationsProcessor implements Predicate<BazelrcElement> {
     private final BazelrcLine myInputElement;
     private Set<VirtualFile> mySeenFiles = new LinkedHashSet<>();
     private Map<String, BazelrcFile> myResults = new LinkedHashMap<>();
@@ -43,7 +43,7 @@ class BazelrcConfigDeclarationsProcessor implements Processor<BazelrcElement> {
 
     @Override
     @RequiredReadAction
-    public boolean process(BazelrcElement currentElement) {
+    public boolean test(BazelrcElement currentElement) {
         if (currentElement.equals(myInputElement)) {
             return true;
         }

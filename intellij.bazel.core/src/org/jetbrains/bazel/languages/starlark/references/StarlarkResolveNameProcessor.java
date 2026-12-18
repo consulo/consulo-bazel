@@ -1,12 +1,12 @@
 package org.jetbrains.bazel.languages.starlark.references;
 
-import consulo.application.util.function.Processor;
 import org.jetbrains.bazel.languages.starlark.psi.StarlarkElement;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.function.Predicate;
 
-public class StarlarkResolveNameProcessor implements Processor<StarlarkElement> {
+public class StarlarkResolveNameProcessor implements Predicate<StarlarkElement> {
     private final List<StarlarkElement> myResult;
     private final String myName;
 
@@ -20,12 +20,7 @@ public class StarlarkResolveNameProcessor implements Processor<StarlarkElement> 
     }
 
     @Override
-    public boolean process(StarlarkElement currentElement) {
-        if (Objects.equals(currentElement.getName(), myName)) {
-            return !myResult.add(currentElement);
-        }
-        else {
-            return true;
-        }
+    public boolean test(StarlarkElement currentElement) {
+        return !Objects.equals(currentElement.getName(), myName) || !myResult.add(currentElement);
     }
 }

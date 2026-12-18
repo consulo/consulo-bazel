@@ -2,7 +2,6 @@ package org.jetbrains.bazel.languages.starlark.references;
 
 import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.access.RequiredWriteAction;
-import consulo.application.util.function.Processor;
 import consulo.document.util.TextRange;
 import consulo.language.ast.ASTNode;
 import consulo.language.psi.PsiElement;
@@ -21,8 +20,9 @@ import org.jspecify.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.function.Predicate;
 
-class BazelDepProcessor implements Processor<StarlarkElement> {
+class BazelDepProcessor implements Predicate<StarlarkElement> {
     private final String myLookingForModuleName;
     private final List<StarlarkElement> myResult = new ArrayList<>();
 
@@ -39,7 +39,7 @@ class BazelDepProcessor implements Processor<StarlarkElement> {
     }
 
     @Override
-    public boolean process(StarlarkElement element) {
+    public boolean test(StarlarkElement element) {
         if (!(element instanceof StarlarkCallExpression callExpression)) {
             return true;
         }

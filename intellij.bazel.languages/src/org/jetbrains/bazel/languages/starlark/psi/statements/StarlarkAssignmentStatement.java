@@ -1,6 +1,6 @@
 package org.jetbrains.bazel.languages.starlark.psi.statements;
 
-import consulo.application.util.function.Processor;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.language.ast.ASTNode;
 import consulo.language.psi.PsiElement;
 import org.jetbrains.bazel.languages.starlark.StarlarkUtils;
@@ -16,6 +16,8 @@ import org.jetbrains.bazel.languages.starlark.psi.expressions.StarlarkTargetExpr
 import org.jetbrains.bazel.languages.starlark.psi.expressions.StarlarkTupleExpression;
 import org.jspecify.annotations.Nullable;
 
+import java.util.function.Predicate;
+
 public class StarlarkAssignmentStatement extends StarlarkBaseElement implements StarlarkAssigningStatement {
     public StarlarkAssignmentStatement(ASTNode node) {
         super(node);
@@ -27,6 +29,7 @@ public class StarlarkAssignmentStatement extends StarlarkBaseElement implements 
     }
 
     @Override
+    @RequiredReadAction
     public @Nullable String getName() {
         StarlarkTargetExpression targetExpression = getTargetExpression();
         String name = targetExpression != null ? targetExpression.getName() : null;
@@ -38,26 +41,29 @@ public class StarlarkAssignmentStatement extends StarlarkBaseElement implements 
         return StarlarkTokenTypes.EQ;
     }
 
-    public boolean check(Processor<StarlarkElement> processor) {
+    @RequiredReadAction
+    public boolean check(Predicate<StarlarkElement> processor) {
         return processTargets(leftHandSide(), processor);
     }
 
+    @RequiredReadAction
     public boolean isTopLevel() {
         return getParent() instanceof StarlarkFile;
     }
 
-    private boolean processTargets(@Nullable PsiElement element, Processor<StarlarkElement> processor) {
+    @RequiredReadAction
+    private boolean processTargets(@Nullable PsiElement element, Predicate<StarlarkElement> processor) {
         if (element == null) {
             return true;
         }
         else if (element instanceof StarlarkTargetExpression targetExpression) {
-            return processor.process(targetExpression);
+            return processor.test(targetExpression);
         }
         else if (element instanceof StarlarkParenthesizedExpression parenthesizedExpression) {
             return processTargets(parenthesizedExpression.getTuple(), processor);
         }
         else if (element instanceof StarlarkTupleExpression tupleExpression) {
-            return tupleExpression.getTargetExpressions().stream().allMatch(it -> processor.process(it));
+            return tupleExpression.getTargetExpressions().stream().allMatch(processor::test);
         }
         else if (element instanceof StarlarkListLiteralExpression listLiteralExpression) {
             PsiElement child = StarlarkUtils.nearestRelevantBeforeOperator(listLiteralExpression.getFirstChild());
@@ -74,6 +80,7 @@ public class StarlarkAssignmentStatement extends StarlarkBaseElement implements 
         }
     }
 
+    @RequiredReadAction
     private @Nullable StarlarkTargetExpression getTargetExpression() {
         return findChildByClass(StarlarkTargetExpression.class);
     }

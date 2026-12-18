@@ -63,10 +63,7 @@ public class BazelGoPackage extends GoPackage {
     private final BazelGoPackageEntity myEntity;
 
     @RequiredReadAction
-    public BazelGoPackage(
-        Project project,
-        BazelGoPackageEntity entity
-    ) {
+    public BazelGoPackage(Project project, BazelGoPackageEntity entity) {
         super(
             project,
             getPackageName(project, sources(entity), entity.importPath()),
@@ -285,7 +282,6 @@ public class BazelGoPackage extends GoPackage {
 
     @Override
     @RequiredReadAction
-    // consulo: com.intellij.util.Processor -> Predicate
     public boolean processFiles(Predicate<? super PsiFile> processor, Predicate<VirtualFile> virtualFileFilter) {
         if (!isValid()) {
             return true;
@@ -351,16 +347,19 @@ public class BazelGoPackage extends GoPackage {
     }
 
     @Override
+    @RequiredReadAction
     public String getCanonicalImport(@Nullable Module contextModule) {
         return myEntity.importPath();
     }
 
     @Override
+    @RequiredReadAction
     public String getImportPath(boolean withVendoring) {
         return myEntity.importPath();
     }
 
     @Override
+    @RequiredReadAction
     public List<String> getAllImportPaths(boolean withVendoring) {
         return List.of(myEntity.importPath());
     }

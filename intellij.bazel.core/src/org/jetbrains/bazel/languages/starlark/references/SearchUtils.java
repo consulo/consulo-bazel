@@ -1,7 +1,6 @@
 package org.jetbrains.bazel.languages.starlark.references;
 
 import consulo.annotation.access.RequiredReadAction;
-import consulo.application.util.function.Processor;
 import consulo.language.ast.IElementType;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiUtilCore;
@@ -32,7 +31,7 @@ public final class SearchUtils {
      * https://github.com/bazelbuild/starlark/blob/6dd78ee3a66820a8b7571239946466cc702b209e/spec.md#name-binding-and-variables
      */
     @RequiredReadAction
-    public static void searchInFile(PsiElement element, Processor<StarlarkElement> processor) {
+    public static void searchInFile(PsiElement element, Predicate<StarlarkElement> processor) {
         PsiElement current = element;
         while (current != null) {
             PsiElement scopeRoot = findScopeRoot(current);
@@ -97,11 +96,7 @@ public final class SearchUtils {
 
     // consulo: overload for the upstream default argument isScopeRoot = false
     @RequiredReadAction
-    private static boolean processBindingsInScope(
-        PsiElement scopeRoot,
-        PsiElement element,
-        Processor<StarlarkElement> processor
-    ) {
+    private static boolean processBindingsInScope(PsiElement scopeRoot, PsiElement element, Predicate<StarlarkElement> processor) {
         return processBindingsInScope(scopeRoot, element, processor, false);
     }
 
@@ -110,7 +105,7 @@ public final class SearchUtils {
     private static boolean processBindingsInScope(
         PsiElement scopeRoot,
         PsiElement element,
-        Processor<StarlarkElement> processor,
+        Predicate<StarlarkElement> processor,
         boolean isScopeRoot
     ) {
         if (scopeRoot instanceof StarlarkFile file) {
@@ -127,14 +122,14 @@ public final class SearchUtils {
         else if (scopeRoot instanceof StarlarkCallable callable) {
             if (isScopeRoot) {
                 return searchInParameters(callable, processor) &&
-                    ifTypeof(callable, StarlarkFunctionDeclaration.class, it -> processBindingsInScope(
-                        it.getStatementList(),
-                        element,
-                        processor
-                    ));
+                    ifTypeof(
+                        callable,
+                        StarlarkFunctionDeclaration.class,
+                        it -> processBindingsInScope(it.getStatementList(), element, processor)
+                    );
             }
             else {
-                return ifTypeof(callable, StarlarkFunctionDeclaration.class, it -> processor.process(it));
+                return ifTypeof(callable, StarlarkFunctionDeclaration.class, processor);
             }
         }
         else if (scopeRoot instanceof StarlarkStatementContainer container) {
@@ -145,14 +140,12 @@ public final class SearchUtils {
             }
             // Add loop variables only if this is the scope root (searching from inside
             // this for-loop) or if element is textually after this for-loop
-            return ifTypeof(scopeRoot, StarlarkForStatement.class, it -> {
-                if (isScopeRoot || element.getTextOffset() > scopeRoot.getTextRange().getEndOffset()) {
-                    return searchInLoopVariables(it, processor);
-                }
-                else {
-                    return true;
-                }
-            });
+            return ifTypeof(
+                scopeRoot,
+                StarlarkForStatement.class,
+                it -> !isScopeRoot && element.getTextOffset() <= scopeRoot.getTextRange().getEndOffset()
+                    || searchInLoopVariables(it, processor)
+            );
         }
         else if (scopeRoot instanceof StarlarkCompExpression compExpression) {
             return searchInComprehension(compExpression, processor);
@@ -173,26 +166,21 @@ public final class SearchUtils {
         }
     }
 
-    private static boolean searchInParameters(StarlarkCallable receiver, Processor<StarlarkElement> processor) {
-        return receiver.getParameters().stream().allMatch(processor::process);
+    private static boolean searchInParameters(StarlarkCallable receiver, Predicate<StarlarkElement> processor) {
+        return receiver.getParameters().stream().allMatch(processor);
     }
 
     @RequiredReadAction
-    private static boolean searchInLoopVariables(StarlarkForStatement receiver, Processor<StarlarkElement> processor) {
-        return receiver.getLoopVariables().stream().allMatch(processor::process);
+    private static boolean searchInLoopVariables(StarlarkForStatement receiver, Predicate<StarlarkElement> processor) {
+        return receiver.getLoopVariables().stream().allMatch(processor);
     }
 
     @RequiredReadAction
-    private static boolean searchInComprehension(StarlarkCompExpression receiver, Processor<StarlarkElement> processor) {
-        return receiver.getCompVariables().stream().allMatch(processor::process);
+    private static boolean searchInComprehension(StarlarkCompExpression receiver, Predicate<StarlarkElement> processor) {
+        return receiver.getCompVariables().stream().allMatch(processor);
     }
 
-    private static <T extends StarlarkElement> boolean ifTypeof(PsiElement receiver, Class<T> type, Predicate<T> body) {
-        if (type.isInstance(receiver)) {
-            return body.test(type.cast(receiver));
-        }
-        else {
-            return true;
-        }
+    private static <T extends StarlarkElement> boolean ifTypeof(PsiElement receiver, Class<T> type, Predicate<? super T> body) {
+        return !type.isInstance(receiver) || body.test(type.cast(receiver));
     }
 }

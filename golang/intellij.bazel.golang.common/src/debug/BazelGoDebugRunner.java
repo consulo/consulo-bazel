@@ -12,10 +12,11 @@ import consulo.nativeDev.debugger.NativeDebugSessionStarter;
 import consulo.nativeDev.debugger.driver.NativeDebugTarget;
 import consulo.process.ExecutionException;
 import consulo.process.ProcessHandler;
-import consulo.util.lang.function.Condition;
 import org.jetbrains.bazel.run.BazelRunHandler;
 import org.jetbrains.bazel.run.config.BazelRunConfiguration;
 import org.jspecify.annotations.Nullable;
+
+import java.util.function.Predicate;
 
 // consulo: upstream extends GoBuildingRunner and attaches the IntelliJ Go debugger (com.goide.dlv: DlvDebugProcess over a
 // DlvRemoteVmConnection) to the Delve that GoBuildingRunningState starts. Here consulo-native-dev starts the session: the debug target
@@ -68,7 +69,7 @@ public class BazelGoDebugRunner extends DefaultProgramRunner {
      */
     // consulo: upstream top-level function of BazelGoDebugRunner.kt; unused, since GoDlvDebugProcess owns the connection to Delve
     //   (its socket DAP retries until Delve listens), kept for the upstream BazelGoDebugRunnerTest
-    public static @Nullable Condition<Void> delveAttachStopCondition(@Nullable ProcessHandler processHandler) {
+    public static @Nullable Predicate<Void> delveAttachStopCondition(@Nullable ProcessHandler processHandler) {
         if (processHandler == null) {
             return null;
         }
