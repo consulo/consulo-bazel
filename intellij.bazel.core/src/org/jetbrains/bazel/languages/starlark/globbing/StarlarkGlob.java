@@ -19,7 +19,6 @@ import consulo.application.progress.ProgressManager;
 import consulo.bazel.languages.localize.StarlarkLocalize;
 import consulo.project.Project;
 import consulo.project.ProjectLocator;
-import consulo.util.lang.function.ThrowableSupplier;
 import consulo.virtualFileSystem.VirtualFile;
 import consulo.virtualFileSystem.util.VirtualFileUtil;
 import org.jspecify.annotations.Nullable;
@@ -119,9 +118,8 @@ public class StarlarkGlob {
         if (Application.get().isDispatchThread()) {
             Project project = ProjectLocator.getInstance().guessProjectForFile(myBase);
             // consulo: runWithModalProgressBlocking(ModalTaskOwner) -> runProcessWithProgressSynchronously (null project = guessed owner)
-            ThrowableSupplier<List<VirtualFile>, RuntimeException> process = this::executeSuspend;
             return ProgressManager.getInstance().runProcessWithProgressSynchronously(
-                process,
+                this::executeSuspend,
                 StarlarkLocalize.progressGlobbing(),
                 true,
                 project
