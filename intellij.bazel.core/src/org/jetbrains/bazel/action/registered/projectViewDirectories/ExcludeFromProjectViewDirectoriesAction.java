@@ -1,17 +1,16 @@
 package org.jetbrains.bazel.action.registered.projectViewDirectories;
 
-import consulo.navigation.NavigationRunner;
 import consulo.annotation.component.ActionImpl;
 import consulo.bazel.core.localize.BazelPluginLocalize;
 import consulo.language.editor.WriteCommandAction;
 import consulo.language.psi.PsiDocumentManager;
+import consulo.navigation.NavigationRunner;
 import consulo.project.DumbService;
 import consulo.project.Project;
 import consulo.ui.annotation.RequiredUIAccess;
 import consulo.ui.ex.action.AnAction;
 import consulo.ui.ex.action.AnActionEvent;
 import consulo.ui.ex.action.AnActionWithSyncUpdate;
-import consulo.util.lang.function.ThrowableRunnable;
 import consulo.virtualFileSystem.VirtualFile;
 import consulo.virtualFileSystem.util.VirtualFileUtil;
 import org.jetbrains.bazel.languages.projectview.psi.ProjectViewPsiFile;
@@ -73,7 +72,7 @@ public class ExcludeFromProjectViewDirectoriesAction extends AnAction implements
             return;
         }
         // consulo: Consulo takes the project from the file (upstream writeCommandAction(project, projectViewPsi))
-        WriteCommandAction.writeCommandAction(projectViewPsi).run((ThrowableRunnable<RuntimeException>) () -> {
+        WriteCommandAction.writeCommandAction(projectViewPsi).run(() -> {
             if (ProjectViewPsiFileDirectories.isDirectoriesNullOrEmpty(projectViewPsi)) {
                 ProjectViewPsiFileDirectories.addDirectoriesInclude(projectViewPsi, org.jetbrains.bazel.config.project.getRootDir(project));
             }
