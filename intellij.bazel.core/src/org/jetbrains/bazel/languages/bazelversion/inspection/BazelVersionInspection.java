@@ -4,7 +4,6 @@ import consulo.annotation.component.ExtensionImpl;
 import consulo.bazel.core.localize.BazelPluginLocalize;
 import consulo.document.Document;
 import consulo.language.Language;
-import consulo.language.editor.WriteCommandAction;
 import consulo.language.editor.inspection.LocalInspectionTool;
 import consulo.language.editor.inspection.LocalQuickFix;
 import consulo.language.editor.inspection.ProblemDescriptor;
@@ -112,8 +111,7 @@ public class BazelVersionInspection extends LocalInspectionTool {
 
         @Override
         public void applyFix(Project project, ProblemDescriptor descriptor) {
-            PsiDocumentManager manager = PsiDocumentManager.getInstance(project);
-            Document doc = manager.getDocument((PsiFile) Objects.requireNonNull(descriptor.getPsiElement()));
+            Document doc = ((PsiFile) Objects.requireNonNull(descriptor.getPsiElement())).getFileDocument();
             if (doc == null) {
                 return;
             }
@@ -124,10 +122,8 @@ public class BazelVersionInspection extends LocalInspectionTool {
             if (version == null) {
                 return;
             }
-            WriteCommandAction.runWriteCommandAction(project, () -> {
-                doc.setText(BazelVersionLiteral.toBazelVersionStringLiteral(version));
-                manager.commitDocument(doc);
-            });
+            doc.setText(BazelVersionLiteral.toBazelVersionStringLiteral(version));
+            PsiDocumentManager.getInstance(project).commitDocument(doc);
         }
     }
 }

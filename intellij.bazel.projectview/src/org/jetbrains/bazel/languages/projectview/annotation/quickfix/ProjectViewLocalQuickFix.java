@@ -24,8 +24,8 @@ import java.util.List;
  * This class is an {@link IntentionAction} for the editor and a {@link LocalQuickFix} for Inspect Code. It delegates both to the
  * intention.
  */
-// consulo: the ModCommand API does not exist in Consulo; the action is a classic IntentionAction. Consulo has no intention preview
-// (generatePreview) and no asIntention()/asModCommandAction(); the wrapped fixes are DumbAware (upstream isDumbAware delegates)
+// consulo: the ModCommand API does not exist in Consulo; the action is a classic IntentionAction and has no
+// asIntention()/asModCommandAction(); the wrapped fixes are DumbAware (upstream isDumbAware delegates)
 public class ProjectViewLocalQuickFix implements ProjectViewActionWithSuppressOptions, LocalQuickFix, DumbAware {
 
     private final List<? extends IntentionAction> mySuppressActions;

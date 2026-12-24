@@ -177,5 +177,5 @@ class RunGazelleQuickFix implements LocalQuickFix {
         return false;
     }
 
-    // consulo: upstream generatePreview() = IntentionPreviewInfo.EMPTY; Consulo has no intention preview
+    // consulo: upstream generatePreview() = IntentionPreviewInfo.EMPTY; the default is the same for a fix outside a write action
 }

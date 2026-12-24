@@ -15,6 +15,7 @@ import org.jspecify.annotations.Nullable;
 // consulo: the ModCommand API (PsiUpdateModCommandAction) does not exist in Consulo; a classic intention action bound to the
 // element (smart pointer), run in a write action
 public class DeleteFlagUseFix extends LocalQuickFixAndIntentionActionOnPsiElement {
+    @SafeFieldForPreview
     private final Flag myFlag;
 
     public DeleteFlagUseFix(PsiElement element, Flag flag) {
