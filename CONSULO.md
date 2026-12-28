@@ -406,6 +406,7 @@ and port the logic into the replacement.
 |---|---|---|
 | `intellij.bazel.languages/resources/intellij.bazel.languages.xml` | Consulo registers extensions with annotations | `@ExtensionImpl` on each class, `consulo.bazel.languages.BazelLanguagesFileTypeFactory` for file types |
 | `intellij.bazel.languages/resources/colorSchemes/Starlark{Default,Darcula}.xml` | Consulo color schemes are extended in code | `consulo.bazel.languages.Starlark{Default,Darcula}ColorSchemeExtender` |
+| `intellij.bazel.projectview/.../projectview/formatting/ProjectViewCodeStyleSettings.kt` (deleted) | The code style of Consulo is described by typed properties | none, it has no options; `ProjectViewLanguageCodeStyleSettingsProvider` describes the defaults and the page |
 | `intellij.bazel.languages/resources/messages/*.properties` (deleted) | Consulo localization | `resources/LOCALIZE-LIB/en_US/*.yaml` |
 
 ### Renamed files

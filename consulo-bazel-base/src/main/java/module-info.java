@@ -30,7 +30,6 @@ module consulo.bazel.base {
     requires consulo.language.impl;
     requires consulo.language.editor.api;
     requires consulo.language.code.style.api;
-    requires consulo.language.code.style.ui.api;
     requires consulo.datacontext.api;
     requires consulo.index.io;
     requires consulo.disposer.api;

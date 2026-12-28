@@ -476,12 +476,6 @@
 
         <dependency>
             <groupId>consulo</groupId>
-            <artifactId>consulo-language-code-style-ui-api</artifactId>
-            <version>${project.version}</version>
-            <scope>provided</scope>
-        </dependency>
-        <dependency>
-            <groupId>consulo</groupId>
             <artifactId>consulo-datacontext-api</artifactId>
             <version>${project.version}</version>
             <scope>provided</scope>

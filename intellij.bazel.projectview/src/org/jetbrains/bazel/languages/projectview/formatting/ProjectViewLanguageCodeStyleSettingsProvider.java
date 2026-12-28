@@ -2,90 +2,42 @@ package org.jetbrains.bazel.languages.projectview.formatting;
 
 import consulo.annotation.component.ExtensionImpl;
 import consulo.bazel.projectview.localize.BazelProjectViewLocalize;
-import consulo.configurable.Configurable;
 import consulo.language.Language;
-import consulo.language.codeStyle.CodeStyleSettings;
-import consulo.language.codeStyle.CommonCodeStyleSettings;
-import consulo.language.codeStyle.CustomCodeStyleSettings;
-import consulo.language.codeStyle.setting.IndentOptionsEditor;
-import consulo.language.codeStyle.setting.LanguageCodeStyleSettingsProvider;
-import consulo.language.codeStyle.ui.setting.CodeStyleAbstractConfigurable;
-import consulo.language.codeStyle.ui.setting.CodeStyleAbstractPanel;
-import consulo.language.codeStyle.ui.setting.SmartIndentOptionsEditor;
-import consulo.language.codeStyle.ui.setting.TabbedLanguageCodeStylePanel;
-import consulo.localize.LocalizeValue;
-import consulo.ui.annotation.RequiredUIAccess;
+import consulo.language.codeStyle.property.CodeStyleDescription;
+import consulo.language.codeStyle.property.LanguageCodeStyleProvider;
+import consulo.language.codeStyle.property.StandardCodeStyle;
+import consulo.language.codeStyle.property.StandardCodeStylePages;
+import org.jetbrains.bazel.languages.projectview.base.ProjectViewFileType;
 import org.jetbrains.bazel.languages.projectview.base.ProjectViewLanguage;
-import org.jspecify.annotations.Nullable;
 
+import java.util.List;
+
+// consulo: the code style is described by typed properties, the page is built from them
 @ExtensionImpl
-public class ProjectViewLanguageCodeStyleSettingsProvider extends LanguageCodeStyleSettingsProvider {
+public class ProjectViewLanguageCodeStyleSettingsProvider implements LanguageCodeStyleProvider {
     @Override
     public Language getLanguage() {
         return ProjectViewLanguage.INSTANCE;
     }
 
     @Override
-    public IndentOptionsEditor getIndentOptionsEditor() {
-        return new SmartIndentOptionsEditor();
-    }
+    public void describe(CodeStyleDescription description) {
+        description.defaults()
+            .set(StandardCodeStyle.LINE_COMMENT_AT_FIRST_COLUMN, false)
+            .set(StandardCodeStyle.LINE_COMMENT_ADD_SPACE, true)
+            .set(StandardCodeStyle.TAB_SIZE, 2)
+            .set(StandardCodeStyle.INDENT_SIZE, 2)
+            .set(StandardCodeStyle.CONTINUATION_INDENT_SIZE, 2);
 
-    @Override
-    public @Nullable String getCodeSample(SettingsType settingsType) {
-        return """
-            targets:
-              //java/com/google/android/myproject:MyProjectDevTarget
-              -//java/com/google/android/myproject:MyExpensiveTarget
-              //javatests/com/google/android/myproject/...""";
-    }
-
-    protected void customizeDefaults(CommonCodeStyleSettings commonSettings, CommonCodeStyleSettings.IndentOptions indentOptions) {
-        commonSettings.LINE_COMMENT_AT_FIRST_COLUMN = false;
-        commonSettings.LINE_COMMENT_ADD_SPACE = true;
-        indentOptions.TAB_SIZE = 2;
-        indentOptions.INDENT_SIZE = 2;
-        indentOptions.CONTINUATION_INDENT_SIZE = 2;
-    }
-
-    // consulo: there is no customizeDefaults() hook, so it is applied here like the IntelliJ base implementation does
-    @Override
-    public CommonCodeStyleSettings getDefaultCommonSettings() {
-        CommonCodeStyleSettings commonSettings = new CommonCodeStyleSettings(getLanguage());
-        CommonCodeStyleSettings.IndentOptions indentOptions = commonSettings.initIndentOptions();
-        customizeDefaults(commonSettings, indentOptions);
-        return commonSettings;
-    }
-
-    @Override
-    public CustomCodeStyleSettings createCustomSettings(CodeStyleSettings settings) {
-        return new ProjectViewCodeStyleSettings(settings);
-    }
-
-    @Override
-    public LocalizeValue getConfigurableDisplayName() {
-        return BazelProjectViewLocalize.bazelLanguageCodestyleDisplayName();
-    }
-
-    // consulo: upstream createConfigurable(...): CodeStyleConfigurable is createSettingsPage(...): Configurable
-    @Override
-    public Configurable createSettingsPage(CodeStyleSettings settings, CodeStyleSettings modelSettings) {
-        return new CodeStyleAbstractConfigurable(settings, modelSettings, this.getConfigurableDisplayName()) {
-            @Override
-            protected CodeStyleAbstractPanel createPanel(CodeStyleSettings settings) {
-                return new ProjectViewCodeStyleMainPanel(getCurrentSettings(), settings);
-            }
-        };
-    }
-
-    private static class ProjectViewCodeStyleMainPanel extends TabbedLanguageCodeStylePanel {
-        ProjectViewCodeStyleMainPanel(CodeStyleSettings currentSettings, CodeStyleSettings settings) {
-            super(ProjectViewLanguage.INSTANCE, currentSettings, settings);
-        }
-
-        @Override
-        @RequiredUIAccess
-        protected void initTabs(CodeStyleSettings settings) {
-            addIndentOptionsTab(settings);
-        }
+        // consulo: there is no formatter which reads the continuation indent
+        description.indents(List.of(
+            StandardCodeStyle.USE_TAB_CHARACTER,
+            StandardCodeStyle.SMART_TABS,
+            StandardCodeStyle.TAB_SIZE,
+            StandardCodeStyle.INDENT_SIZE,
+            StandardCodeStyle.KEEP_INDENTS_ON_EMPTY_LINES
+        ));
+        description.page(StandardCodeStylePages.INDENTS)
+            .sample(BazelProjectViewLocalize.codestyleSample(), ProjectViewFileType.INSTANCE);
     }
 }
