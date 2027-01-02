@@ -11,7 +11,6 @@ import consulo.language.editor.annotation.HighlightSeverity;
 import consulo.language.editor.annotation.SuppressableProblemGroup;
 import consulo.language.editor.inspection.LocalQuickFix;
 import consulo.language.editor.inspection.ProblemHighlightType;
-import consulo.language.editor.intention.IntentionAction;
 import consulo.language.editor.intention.SuppressIntentionAction;
 import consulo.language.psi.PsiElement;
 import org.jetbrains.bazel.languages.projectview.annotation.quickfix.ProjectViewLocalQuickFix;
@@ -64,18 +63,18 @@ class ProjectViewProblemsAnnotator implements Annotator, AnnotatorFactory, DumbA
         List<SuppressIntentionAction> suppressActions = ProjectViewSuppression.isSuppressible(problem)
             ? ProjectViewSuppressActions.suppressActions(problem.id())
             : List.of();
-        List<IntentionAction> fixesActions;
+        List<LocalQuickFix> fixesActions;
         if (problem.quickFixes().isEmpty() && !suppressActions.isEmpty()) {
             fixesActions = List.of(new ProjectViewSuppressOptionsAction(problem.id(), suppressActions));
         }
         else {
             fixesActions = Utils.quickFixActions(problem)
                 .stream()
-                .<IntentionAction>map(it -> new ProjectViewLocalQuickFix(it, suppressActions))
+                .<LocalQuickFix>map(it -> new ProjectViewLocalQuickFix(it, suppressActions))
                 .toList();
         }
         AnnotationBuilder builder = withSuppressOptions(receiver, suppressActions);
-        for (IntentionAction entry : fixesActions) {
+        for (LocalQuickFix entry : fixesActions) {
             builder = universalIfQuickFix(builder.newFix(entry), entry)
                 .registerFix();
         }
@@ -107,7 +106,7 @@ class ProjectViewProblemsAnnotator implements Annotator, AnnotatorFactory, DumbA
         });
     }
 
-    private AnnotationBuilder.FixBuilder universalIfQuickFix(AnnotationBuilder.FixBuilder receiver, IntentionAction entry) {
+    private AnnotationBuilder.FixBuilder universalIfQuickFix(AnnotationBuilder.FixBuilder receiver, LocalQuickFix entry) {
         if (entry instanceof LocalQuickFix) {
             return receiver.universal();
         }

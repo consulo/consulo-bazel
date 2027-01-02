@@ -3,12 +3,12 @@ package org.jetbrains.bazel.languages.starlark.annotation;
 import consulo.annotation.component.ExtensionImpl;
 import consulo.application.dumb.DumbAware;
 import consulo.bazel.languages.localize.StarlarkLocalize;
-import consulo.codeEditor.Editor;
 import consulo.language.Language;
 import consulo.language.editor.annotation.AnnotationHolder;
 import consulo.language.editor.annotation.Annotator;
 import consulo.language.editor.annotation.AnnotatorFactory;
-import consulo.language.editor.intention.IntentionAction;
+import consulo.language.editor.inspection.LocalQuickFix;
+import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.PsiReference;
@@ -86,24 +86,24 @@ public class StarlarkLoadAnnotator implements Annotator, AnnotatorFactory, DumbA
             receiver.getParent() instanceof StarlarkFilenameLoadValue;
     }
 
-    private static class OpenCodeInsightFileSizeHelpAction implements IntentionAction {
+    private static class OpenCodeInsightFileSizeHelpAction implements LocalQuickFix {
         @Override
-        public LocalizeValue getText() {
+        public LocalizeValue getName() {
             return StarlarkLocalize.quickfixOpenCodeInsightFileSizeHelp();
         }
 
         // consulo: Consulo intention actions have no family name; kept from upstream
         public LocalizeValue getFamilyName() {
-            return getText();
+            return getName();
         }
 
         @Override
-        public boolean isAvailable(Project project, Editor editor, PsiFile file) {
+        public boolean isAvailable(ProblemDescriptor descriptor) {
             return true;
         }
 
         @Override
-        public void invoke(Project project, Editor editor, PsiFile file) {
+        public void applyFix(Project project, ProblemDescriptor descriptor) {
             BrowserUtil.browse("https://www.jetbrains.com/help/idea/tuning-the-ide.html#-v6psi5_124");
         }
 

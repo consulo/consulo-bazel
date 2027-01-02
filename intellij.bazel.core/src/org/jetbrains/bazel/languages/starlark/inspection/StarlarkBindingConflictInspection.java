@@ -8,9 +8,9 @@ import consulo.codeEditor.EditorPopupHelper;
 import consulo.document.util.TextRange;
 import consulo.fileEditor.FileEditorManager;
 import consulo.language.Language;
+import consulo.language.editor.inspection.EditorQuickFixOnPsiElement;
 import consulo.language.editor.inspection.LocalInspectionTool;
 import consulo.language.editor.inspection.LocalQuickFix;
-import consulo.language.editor.inspection.LocalQuickFixAndIntentionActionOnPsiElement;
 import consulo.language.editor.inspection.ProblemsHolder;
 import consulo.language.editor.rawHighlight.HighlightDisplayLevel;
 import consulo.language.icon.IconDescriptorUpdaters;
@@ -210,7 +210,7 @@ public class StarlarkBindingConflictInspection extends LocalInspectionTool {
 
     // consulo: the ModCommand API (PsiBasedModCommandAction, ModCommand.chooseAction) does not exist in Consulo; a classic
     // quick fix (not in a write action) that shows the same choice as a list popup. The intention preview (generatePreview) is dropped.
-    public static class ShowConflictingDeclarationsAction extends LocalQuickFixAndIntentionActionOnPsiElement {
+    public static class ShowConflictingDeclarationsAction extends EditorQuickFixOnPsiElement {
         private final String myDeclarationName;
         private final List<SmartPsiElementPointer<NavigatablePsiElement>> myConflictingDeclarationsPointers;
 

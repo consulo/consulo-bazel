@@ -1,8 +1,7 @@
 package org.jetbrains.bazel.languages.bazelrc.quickfix;
 
 import consulo.bazel.core.localize.BazelPluginLocalize;
-import consulo.codeEditor.Editor;
-import consulo.language.editor.inspection.LocalQuickFixAndIntentionActionOnPsiElement;
+import consulo.language.editor.inspection.LocalQuickFixOnPsiElement;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.util.PsiTreeUtil;
@@ -10,11 +9,10 @@ import consulo.localize.LocalizeValue;
 import consulo.project.Project;
 import org.jetbrains.bazel.languages.bazelrc.flags.Flag;
 import org.jetbrains.bazel.languages.bazelrc.psi.BazelrcFlag;
-import org.jspecify.annotations.Nullable;
 
 // consulo: the ModCommand API (PsiUpdateModCommandAction) does not exist in Consulo; a classic intention action bound to the
 // element (smart pointer), run in a write action
-public class DeleteFlagUseFix extends LocalQuickFixAndIntentionActionOnPsiElement {
+public class DeleteFlagUseFix extends LocalQuickFixOnPsiElement {
     @SafeFieldForPreview
     private final Flag myFlag;
 
@@ -32,7 +30,6 @@ public class DeleteFlagUseFix extends LocalQuickFixAndIntentionActionOnPsiElemen
     public void invoke(
         Project project,
         PsiFile psiFile,
-        @Nullable Editor editor,
         PsiElement element,
         PsiElement endElement
     ) {

@@ -1,6 +1,6 @@
 package org.jetbrains.bazel.languages.projectview.annotation.quickfix;
 
-import consulo.language.editor.intention.IntentionAction;
+import consulo.language.editor.inspection.LocalQuickFix;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiUtilCore;
 import consulo.language.psi.util.PsiTreeUtil;
@@ -19,15 +19,15 @@ public final class Utils {
     private Utils() {
     }
 
-    // consulo: ModCommandAction -> classic IntentionAction
-    public static List<IntentionAction> quickFixActions(ProjectViewProblem receiver) {
+    // consulo: ModCommandAction -> classic LocalQuickFix
+    public static List<LocalQuickFix> quickFixActions(ProjectViewProblem receiver) {
         PsiElement element = receiver.element();
         if (element == null) {
             return List.of();
         }
-        List<IntentionAction> result = new ArrayList<>();
+        List<LocalQuickFix> result = new ArrayList<>();
         for (ProjectViewProblem.QuickFix it : receiver.quickFixes()) {
-            IntentionAction action = toAction(it, element);
+            LocalQuickFix action = toAction(it, element);
             if (action != null) {
                 result.add(action);
             }
@@ -35,7 +35,7 @@ public final class Utils {
         return result;
     }
 
-    static @Nullable IntentionAction toAction(ProjectViewProblem.QuickFix receiver, PsiElement element) {
+    static @Nullable LocalQuickFix toAction(ProjectViewProblem.QuickFix receiver, PsiElement element) {
         ProjectViewPsiSection section = PsiTreeUtil.getParentOfType(element, ProjectViewPsiSection.class, false);
         if (section == null) {
             return null;

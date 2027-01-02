@@ -2,8 +2,9 @@ package org.jetbrains.bazel.languages.projectview.annotation.suppress;
 
 import consulo.bazel.projectview.localize.BazelProjectViewLocalize;
 import consulo.codeEditor.Editor;
+import consulo.language.editor.inspection.LocalQuickFix;
+import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.editor.intention.AbstractEmptyIntentionAction;
-import consulo.language.editor.intention.IntentionAction;
 import consulo.language.editor.intention.IntentionActionWithOptions;
 import consulo.language.editor.intention.LowPriorityAction;
 import consulo.language.editor.intention.SuppressIntentionAction;
@@ -32,10 +33,10 @@ public final class ProjectViewSuppressActions {
 
     public interface ProjectViewActionWithSuppressOptions extends IntentionActionWithOptions {
 
-        List<? extends IntentionAction> getSuppressActions();
+        List<? extends LocalQuickFix> getSuppressActions();
 
         @Override
-        default List<IntentionAction> getOptions() {
+        default List<LocalQuickFix> getOptions() {
             return List.copyOf(getSuppressActions());
         }
 
@@ -69,17 +70,17 @@ public final class ProjectViewSuppressActions {
         }
 
         @Override
-        public LocalizeValue getText() {
+        public LocalizeValue getName() {
             return BazelProjectViewLocalize.annotatorWarningOptions(myProblemId.value());
         }
 
         // consulo: Consulo intention actions have no family name; kept from upstream
         public LocalizeValue getFamilyName() {
-            return getText();
+            return getName();
         }
 
         @Override
-        public boolean isAvailable(Project project, Editor editor, PsiFile psiFile) {
+        public boolean isAvailable(ProblemDescriptor descriptor) {
             return true;
         }
 
@@ -115,7 +116,7 @@ class ProjectViewSuppressAction extends SuppressIntentionAction {
 
     // consulo: upstream getPresentation(context) is null when there is no container; isAvailable checks it here
     @Override
-    public LocalizeValue getText() {
+    public LocalizeValue getName() {
         return LocalizeKey.of(BazelProjectViewLocalize.ID, myScope.getActionKey()).getValue(myId.value());
     }
 

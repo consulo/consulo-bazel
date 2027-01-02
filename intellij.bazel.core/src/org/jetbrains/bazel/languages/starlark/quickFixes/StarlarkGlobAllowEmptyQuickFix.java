@@ -1,8 +1,7 @@
 package org.jetbrains.bazel.languages.starlark.quickFixes;
 
 import consulo.bazel.languages.localize.StarlarkLocalize;
-import consulo.codeEditor.Editor;
-import consulo.language.editor.inspection.LocalQuickFixAndIntentionActionOnPsiElement;
+import consulo.language.editor.inspection.LocalQuickFixOnPsiElement;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.PsiFileFactory;
@@ -13,7 +12,6 @@ import org.jetbrains.bazel.languages.starlark.StarlarkLanguage;
 import org.jetbrains.bazel.languages.starlark.psi.expressions.StarlarkGlobExpression;
 import org.jetbrains.bazel.languages.starlark.psi.expressions.arguments.StarlarkArgumentElement;
 import org.jetbrains.bazel.languages.starlark.psi.expressions.arguments.StarlarkNamedArgumentExpression;
-import org.jspecify.annotations.Nullable;
 
 import java.util.Locale;
 import java.util.Objects;
@@ -22,7 +20,7 @@ import static org.jetbrains.bazel.languages.starlark.StarlarkConstants.ALLOW_EMP
 
 // consulo: the ModCommand API (PsiUpdateModCommandAction) does not exist in Consulo; a classic quick fix / intention action
 // bound to the glob expression (smart pointer), run in a write action
-public class StarlarkGlobAllowEmptyQuickFix extends LocalQuickFixAndIntentionActionOnPsiElement {
+public class StarlarkGlobAllowEmptyQuickFix extends LocalQuickFixOnPsiElement {
     public StarlarkGlobAllowEmptyQuickFix(StarlarkGlobExpression callExpression) {
         super(callExpression);
     }
@@ -44,7 +42,6 @@ public class StarlarkGlobAllowEmptyQuickFix extends LocalQuickFixAndIntentionAct
     public void invoke(
         Project project,
         PsiFile file,
-        @Nullable Editor editor,
         PsiElement startElement,
         PsiElement endElement
     ) {

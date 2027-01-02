@@ -3,7 +3,7 @@ package org.jetbrains.bazel.languages.starlark.annotation;
 import consulo.colorScheme.TextAttributesKey;
 import consulo.language.editor.annotation.AnnotationHolder;
 import consulo.language.editor.annotation.HighlightSeverity;
-import consulo.language.editor.intention.IntentionAction;
+import consulo.language.editor.inspection.LocalQuickFix;
 import consulo.language.psi.PsiElement;
 import consulo.localize.LocalizeValue;
 
@@ -36,7 +36,7 @@ public final class AnnotatorUtils {
         AnnotationHolder receiver,
         PsiElement element,
         LocalizeValue message,
-        IntentionAction fix
+        LocalQuickFix fix
     ) {
         receiver.newAnnotation(HighlightSeverity.INFORMATION, message)
             .range(element)

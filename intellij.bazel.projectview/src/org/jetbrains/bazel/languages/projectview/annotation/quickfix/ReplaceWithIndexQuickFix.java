@@ -2,8 +2,7 @@ package org.jetbrains.bazel.languages.projectview.annotation.quickfix;
 
 import consulo.application.dumb.DumbAware;
 import consulo.bazel.projectview.localize.BazelProjectViewLocalize;
-import consulo.codeEditor.Editor;
-import consulo.language.editor.inspection.LocalQuickFixAndIntentionActionOnPsiElement;
+import consulo.language.editor.inspection.LocalQuickFixOnPsiElement;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.localize.LocalizeValue;
@@ -12,7 +11,6 @@ import org.jetbrains.bazel.languages.projectview.ProjectViewSectionType;
 import org.jetbrains.bazel.languages.projectview.psi.ProjectViewElementFactory;
 import org.jetbrains.bazel.languages.projectview.psi.ProjectViewPsiFile;
 import org.jetbrains.bazel.languages.projectview.psi.sections.ProjectViewPsiSection;
-import org.jspecify.annotations.Nullable;
 
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -34,7 +32,7 @@ import static org.jetbrains.bazel.languages.projectview.ProjectViewExtensions.IN
  */
 // consulo: the ModCommand API (PsiUpdateModCommandAction) does not exist in Consulo; a classic intention action bound to the
 // section (smart pointer), run in a write action
-public class ReplaceWithIndexQuickFix extends LocalQuickFixAndIntentionActionOnPsiElement implements DumbAware {
+public class ReplaceWithIndexQuickFix extends LocalQuickFixOnPsiElement implements DumbAware {
 
     private final String myTargetSectionName = INDEX_KEY.getName();
 
@@ -49,7 +47,6 @@ public class ReplaceWithIndexQuickFix extends LocalQuickFixAndIntentionActionOnP
     public void invoke(
         Project project,
         PsiFile psiFile,
-        @Nullable Editor editor,
         PsiElement startElement,
         PsiElement endElement
     ) {
